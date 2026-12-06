@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Theraminal PRO</title>
+<title>Theraminal PRO</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#090d14"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#090d14;--cv:#0b1019;--g:#10b981;--r:#f43f5e;--c:#38bdf8;--a:#f59e0b;--t:#cbd5e1;--m:#64748b;--ln:#1e293b}
 *{box-sizing:border-box}
@@ -33,21 +33,28 @@ canvas{display:block;width:100%;background:var(--cv);border:1px solid var(--ln)}
 #cmd{font:12px ui-monospace,monospace}@media(max-width:640px){#cmd{font-size:16px}}
 #pn{margin:6px 4px;border:1px solid var(--ln);border-radius:8px;background:#0f1623}#pb{padding:4px 10px 10px;line-height:1.6;font-size:12px}.tx{white-space:pre-wrap}#pb a{color:#7dd3fc;text-decoration:none}.nw{padding:6px 0;border-bottom:1px solid var(--ln)}#pb small{color:var(--m)}@media(max-width:640px){#pb input{font-size:16px}}
 #a,#s{height:110px;border-top:0}
+body{overflow-x:hidden}
+#fp{position:fixed;z-index:20;right:8px;top:calc(env(safe-area-inset-top) + 48px);max-height:70vh;overflow:auto;background:#111827;border:1px solid var(--ln);border-radius:10px;padding:10px;box-shadow:0 8px 30px #000a}
+.fr{display:flex;gap:6px;align-items:center;margin-top:6px}.fr input[type=color]{width:34px;height:30px;padding:0;border:0;background:none}
+body.fs{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.fs #tb,body.fs .top,body.fs #hud,body.fs #inf,body.fs #mk,body.fs #tfs,body.fs #ixs,body.fs #pn,body.fs #cb,body.fs #tk,body.fs #b1,body.fs #b2{display:none!important}
+body.fs #wrap{flex:1;min-height:0}body.fs #m{height:100%;min-height:0}body.fs #r,body.fs #d{height:84px}
+@media(max-width:640px){.top{flex-wrap:nowrap}.top>#ana{min-width:0;width:100%}.hd{width:100%}#fp input{font-size:16px}}
 </style></head><body>
-<div id="tb"><b>THERAMINAL</b><i>PRO</i><input id="q" placeholder="Cari saham, BTC, indeks…  ADRO 1H"><span id="src" style="color:var(--a);font-size:10px">SINKRON…</span><button id="live" class="on">LIVE</button><span id="clk" style="font-family:ui-monospace,monospace"></span><button id="rf">⟳</button><button id="an">+ Analisis</button><button onclick="setPx()">⚙</button></div>
+<div id="tb"><b>THERAMINAL</b><i>PRO</i><input id="q" placeholder="Cari saham, BTC, indeks…  ADRO 1H"><span id="src" style="color:var(--a);font-size:10px">SINKRON…</span><button id="live" class="on">LIVE</button><span id="clk" style="font-family:ui-monospace,monospace"></span><button id="rf">⟳</button><button id="an">+ Analisis</button><button onclick="setPx()">⚙</button><button id="ins">⬇ Instal</button></div>
 <div class="row top"><div class="hd"><select id="as"></select><div><div id="nm" style="color:var(--m)"></div><span id="px"></span> <span id="pc"></span></div></div><div id="ana"></div></div>
 <div id="hud"></div><div id="inf" style="color:var(--m);font-size:11px;padding:0 8px 4px;line-height:1.5"></div>
-<div class="row" id="mk"></div><div class="row" id="tfs"></div><div class="row" id="ixs"></div>
+<div class="row" id="mk"></div><div class="row" id="tfs"></div><div class="row" id="ixs"></div><div class="row" id="tl"></div>
 <div id="wrap"><canvas id="m"></canvas><div class="bd" id="b1"></div><div class="bd" id="b2"></div><div id="msg" class="bd" style="display:none;position:absolute;inset:38% 8% auto;z-index:3;text-align:center;font-size:12px;pointer-events:auto"></div><div class="bd" id="b3">Geser: pan · Pinch/scroll: zoom · Ketuk: crosshair</div></div>
 <div id="wr" style="margin:0 4px"><canvas id="r"></canvas></div><div id="wd" style="margin:0 4px"><canvas id="d"></canvas></div><div style="margin:0 4px;display:none"><canvas id="a"></canvas></div><div style="margin:0 4px;display:none"><canvas id="s"></canvas></div>
 <div id="pn"><div style="padding:7px 10px 0;color:var(--m);font-size:10px;letter-spacing:.08em">RINGKASAN OTOMATIS</div><div id="pb"></div></div>
-<div style="display:flex;gap:6px;align-items:center;padding:4px 8px;border-top:1px solid var(--ln)"><span style="color:var(--g)">&gt;</span><input id="cmd" placeholder="Perintah… mis. BTC GP · INTEL · HELP" style="flex:1;min-width:0"></div><div id="tk"><div id="tki"></div></div>
+<div id="cb" style="display:flex;gap:6px;align-items:center;padding:4px 8px;border-top:1px solid var(--ln)"><span style="color:var(--g)">&gt;</span><input id="cmd" placeholder="Perintah… mis. BTC GP · INTEL · HELP" style="flex:1;min-width:0"></div><div id="tk"><div id="tki"></div></div>
 <script>
 const $=s=>document.querySelector(s),G='#10b981',R='#f43f5e',AX=76,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const CAT={BBCA:['BBCA.JK','Bank Central Asia Tbk',9500],BMRI:['BMRI.JK','Bank Mandiri Tbk',4000],BBRI:['BBRI.JK','Bank Rakyat Indonesia Tbk',4000],TMPO:['TMPO.JK','PT Tempo Inti Media Tbk',248],FUTR:['FUTR.JK','Future Tbk',194],AMMN:['AMMN.JK','Amman Mineral Internasional Tbk',7000],BREN:['BREN.JK','Barito Renewables Energy Tbk',5000],TLKM:['TLKM.JK','Telkom Indonesia Tbk',3000],GOTO:['GOTO.JK','GoTo Gojek Tokopedia Tbk',60],POLA:['POLA.JK','Pool Advista Aset Tbk',125],IHSG:['^JKSE','IHSG / IDX Composite',5410],BTC:['BTCUSDT','Bitcoin',90000],SOL:['SOLUSDT','Solana',140],NVDA:['NVDA','NVIDIA Corp',180]};
 Object.assign(CAT,{BRMS:['BRMS.JK','Bumi Resources Minerals Tbk'],CUAN:['CUAN.JK','Petrindo Jaya Kreasi Tbk'],BUMI:['BUMI.JK','Bumi Resources Tbk'],ARTO:['ARTO.JK','Bank Jago Tbk'],BNBR:['BNBR.JK','Bakrie & Brothers Tbk'],ANTM:['ANTM.JK','Aneka Tambang Tbk'],ADRO:['ADRO.JK','Adaro Andalan Indonesia Tbk'],ASII:['ASII.JK','Astra International Tbk'],MDKA:['MDKA.JK','Merdeka Copper Gold Tbk'],AAPL:['AAPL','Apple Inc'],MSFT:['MSFT','Microsoft Corp'],TSLA:['TSLA','Tesla Inc'],COIN:['COIN','Coinbase Global'],ETH:['ETHUSDT','Ethereum'],BNB:['BNBUSDT','BNB'],XRP:['XRPUSDT','XRP'],DOGE:['DOGEUSDT','Dogecoin'],SPX:['^GSPC','S&P 500'],NDX:['^IXIC','Nasdaq Composite'],N225:['^N225','Nikkei 225'],HSI:['^HSI','Hang Seng'],GOLD:['GC=F','Emas (Gold Futures)'],SILVER:['SI=F','Perak'],OIL:['CL=F','Minyak Mentah WTI'],COPPER:['HG=F','Tembaga']});const TF={'1m':['1m','1d'],'5m':['5m','5d'],'15m':['15m','5d'],'1H':['60m','1mo'],'4H':['60m','3mo',4],'1D':['1d','1y'],'1W':['1wk','5y']};
 const IX=[['st','Supertrend'],['ma20','MA20'],['ma50','MA50'],['sr','S/R'],['vwap','VWAP'],['rsi','RSI'],['macd','MACD'],['pat','Pola'],['sw','Swing'],['sig','Sinyal'],['str','Struktur'],['fvg','FVG'],['bb','Bollinger'],['adx','ADX/DMI'],['srsi','Stoch RSI']];
-const SP=[['Sangat cepat',5,1.5],['Cepat',7,2],['Normal',10,3],['Lambat',14,4]];const S={pn:'ring',sp:2,dr:[],tool:'',pend:null,sym:'TMPO',tf:'1D',C:[],VE:0,VZ:70,x:-1,key:'',src:'',live:1,on:{st:1,ma20:1,ma50:1,sr:1,vwap:0,rsi:1,macd:1,pat:1,sw:1,sig:1,str:1,fvg:1,bb:0,adx:0,srsi:0}};
+const SP=[['Sangat cepat',5,1.5],['Cepat',7,2],['Normal',10,3],['Lambat',14,4]];const S={pn:'ring',sp:2,dr:[],tool:'',pend:null,sym:'TMPO',tf:'1D',C:[],VE:0,VZ:70,x:-1,key:'',src:'',live:1,on:{st:0,ma20:1,ma50:1,sr:0,vwap:0,rsi:1,macd:1,pat:0,sw:1,sig:1,str:1,fvg:0,bb:0,adx:0,srsi:0}};
 let A={},cache={},raf=0,M={lo:0,hi:1,bot:1},MY="";try{MY=localStorage.tp_proxy||""}catch(e){}
 const f=v=>v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
 const vf=v=>v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':''+v;
@@ -128,11 +135,14 @@ function tabs(){document.querySelectorAll('#mk button').forEach(b=>b.classList.t
 fillAs();tabs();$('#cmd').onkeydown=e=>{if(e.key=='Enter'){go(e.target.value);e.target.value=''}};
 Object.keys(TF).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=t;b.onclick=()=>{S.tf=t;tfBtn();load()};$('#tfs').append(b)});
 [['−',1.25],['+',.8]].forEach(([l,k])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{S.VZ=clamp(S.VZ*k,6,180);clampV();sched()};$('#tfs').append(b)});
-IX.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.className=S.on[k]?'on':'';b.onclick=()=>{S.on[k]=!S.on[k];b.classList.toggle('on',S.on[k]);if(k=='rsi'||k=='macd'||k=='adx'||k=='srsi')upd();else sched()};$('#ixs').append(b)});
-const hint=()=>$('#b3').textContent=S.tool?(S.tool=='h'?'Ketuk harga untuk garis horizontal':S.pend?'Ketuk titik kedua':'Ketuk titik pertama'):'Geser: pan · Pinch/scroll: zoom · Ketuk: crosshair';
-[['╱ Tren','t'],['─ Horizontal','h'],['Fib','f']].forEach(([l,k])=>{const b=document.createElement('button');b.textContent=l;b.dataset.k=k;b.onclick=()=>{S.tool=S.tool==k?'':k;S.pend=null;document.querySelectorAll('#ixs [data-k]').forEach(z=>z.classList.toggle('on',z.dataset.k==S.tool));hint();sched()};$('#ixs').append(b)});
-const sb=document.createElement('button');sb.textContent='ST: '+SP[S.sp][0];sb.onclick=()=>{S.sp=(S.sp+1)%SP.length;sb.textContent='ST: '+SP[S.sp][0];if(S.C.length){calc();upd()}};$('#ixs').append(sb);
-const hb=document.createElement('button');hb.textContent='🗑 Hapus';hb.onclick=()=>{S.dr=[];S.pend=null;saveDr();hint();sched()};$('#ixs').append(hb);
+IX.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.i=k;b.className=S.on[k]?'on':'';b.onclick=()=>{S.on[k]=!S.on[k];b.classList.toggle('on',S.on[k]);if(k=='rsi'||k=='macd'||k=='adx'||k=='srsi')upd();else sched()};$('#ixs').append(b)});
+const hint=()=>{$('#b3').style.display=S.tool?'block':'';$('#b3').textContent=S.tool?(S.tool=='h'?'Ketuk harga untuk garis horizontal':S.pend?'Ketuk titik kedua':'Ketuk titik pertama'):'Geser: pan · Pinch/scroll: zoom · Ketuk: crosshair'};
+[['╱ Tren','t'],['─ Horizontal','h'],['Fib','f']].forEach(([l,k])=>{const b=document.createElement('button');b.textContent=l;b.dataset.k=k;b.onclick=()=>{S.tool=S.tool==k?'':k;S.pend=null;document.querySelectorAll('#tl [data-k]').forEach(z=>z.classList.toggle('on',z.dataset.k==S.tool));hint();sched()};$('#tl').append(b)});
+const sb=document.createElement('button');sb.textContent='ST: '+SP[S.sp][0];sb.onclick=()=>{S.sp=(S.sp+1)%SP.length;sb.textContent='ST: '+SP[S.sp][0];if(S.C.length){calc();upd()}};$('#tl').append(sb);
+const hb=document.createElement('button');hb.textContent='🗑 Hapus';hb.onclick=()=>{S.dr=[];S.pend=null;saveDr();hint();sched()};$('#tl').append(hb);
+const ub=document.createElement('button');ub.textContent='↶ Urung';ub.onclick=()=>{if(S.pend)S.pend=null;else S.dr.pop();saveDr();hint();sched()};$('#tl').append(ub);
+const fb=document.createElement('button');fb.textContent='⚙ Fib';fb.onclick=fibPanel;$('#tl').append(fb);
+const zb=document.createElement('button');zb.id='zb';zb.textContent='⛶ Layar penuh';zb.onclick=()=>toggleFs();$('#tl').prepend(zb);
 $('#as').onchange=e=>go(e.target.value);$('#q').onkeydown=e=>{if(e.key=='Enter'){go(e.target.value);e.target.value='';e.target.blur()}};
 $('#rf').onclick=()=>load(1);$('#an').onclick=()=>go('ANALISIS');
 $('#live').onclick=e=>{S.live=!S.live;e.target.classList.toggle('on',S.live)};
@@ -175,15 +185,39 @@ x.font='9px system-ui';x.textBaseline='middle';lv.forEach(v=>{x.strokeStyle='#1e
 x.fillStyle='#94a3b8';x.textAlign='left';x.fillText(title,4,8);x.save();x.beginPath();x.rect(0,0,pw,h);x.clip();
 lines.forEach(([arr,col])=>{x.strokeStyle=col;x.lineWidth=1.3;x.beginPath();let q=0;for(let i=a;i<=b;i++){if(arr[i]==null){q=0;continue}q?x.lineTo(X(i),Y(arr[i])):x.moveTo(X(i),Y(arr[i]));q=1}x.stroke()});
 if(S.x>=a&&S.x<=b){x.strokeStyle='rgba(148,163,184,.6)';x.setLineDash([3,3]);x.beginPath();x.moveTo(X(S.x),0);x.lineTo(X(S.x),h);x.stroke();x.setLineDash([])}x.restore()}
+/* ---------- Fib, layar penuh, instal ---------- */
+const FD=[[0,1],[.236,1],[.382,1],[.5,1],[.618,1],[.786,1],[1,1],[1.272,0],[1.618,0],[2.618,0]].map(([v,on])=>({v,on,c:'#fde047'}));
+S.fib=FD.map(z=>({...z}));try{const q=JSON.parse(localStorage.tp_fib||'null');if(q&&q.length)S.fib=q}catch(e){}
+const saveFib=()=>{try{localStorage.tp_fib=JSON.stringify(S.fib)}catch(e){}sched()};
+function fibPanel(){let m=$('#fp');if(m){m.remove();return}m=document.createElement('div');m.id='fp';
+const draw=()=>{m.innerHTML='<b>Pengaturan Fibonacci</b><br><small style="color:var(--m)">Centang untuk tampil, ubah angka level, pilih warna. Berlaku untuk semua Fib.</small>';
+S.fib.forEach((z,i)=>{const r=document.createElement('div');r.className='fr';r.innerHTML=`<input type="checkbox" ${z.on?'checked':''}><input type="number" step="0.001" value="${z.v}" style="width:84px"><input type="color" value="${z.c}"><button>✕</button>`;
+const[a,b,c,d]=r.children;a.onchange=()=>{z.on=a.checked;saveFib()};b.onchange=()=>{z.v=parseFloat(b.value)||0;saveFib()};c.onchange=()=>{z.c=c.value;saveFib()};d.onclick=()=>{S.fib.splice(i,1);saveFib();draw()};m.append(r)});
+const bar=document.createElement('div');bar.className='fr';bar.innerHTML='<button>+ Level</button><button>Reset</button><button>Tutup</button>';const[ad,rs,cl]=bar.children;
+ad.onclick=()=>{S.fib.push({v:.5,on:1,c:'#fde047'});saveFib();draw()};rs.onclick=()=>{S.fib=FD.map(z=>({...z}));saveFib();draw()};cl.onclick=()=>m.remove();m.append(bar)};
+draw();document.body.append(m)}
+const FS={st:0,ma20:1,ma50:1,sr:0,vwap:0,rsi:1,macd:1,pat:0,sw:1,sig:1,str:1,fvg:0,bb:0,adx:0,srsi:0};
+function syncBtn(){document.querySelectorAll('#ixs [data-i]').forEach(b=>b.classList.toggle('on',!!S.on[b.dataset.i]))}
+function toggleFs(on){on=on===undefined?!S.fs:on;if(on==!!S.fs)return;S.fs=on;document.body.classList.toggle('fs',on);
+if(on){S.sv={...S.on};Object.assign(S.on,FS);try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
+else{if(S.sv)Object.assign(S.on,S.sv);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation.unlock()}catch(e){}}
+$('#zb').textContent=on?'✕ Keluar':'⛶ Layar penuh';syncBtn();if(S.C.length)upd();else sched();scrollTo(0,0)}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.fs)toggleFs(false)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&S.fs)toggleFs(false)});
+let DP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e});
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#ins').style.display='none';
+$('#ins').onclick=async()=>{if(DP){DP.prompt();await DP.userChoice;DP=null}else msg(`Cara memasang di HP:<br>Android (Chrome): menu ⋮ → <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.<br>iPhone (Safari): tombol Bagikan → <b>Tambahkan ke Layar Utama</b>.<br><small>Menu instal hanya muncul bila aplikasi dibuka lewat tautan https (misalnya GitHub Pages), bukan dari file unduhan.</small><br><button onclick="msg('')">Tutup</button>`)};
+addEventListener('appinstalled',()=>{$('#ins').style.display='none'});
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- Navigasi (pan, zoom, pinch, tap) ---------- */
 function clampV(){S.VE=clamp(S.VE,S.VZ*.12,S.C.length+S.VZ*.92)}
 const P=new Map();let pg=null;
 function bind(cv){cv.style.touchAction='pan-y';
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,x0:e.clientX,y:e.clientY});if(P.size==2){const[a,b]=[...P.values()];pg={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:S.VZ}}});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,x0:e.clientX,y:e.clientY,t:Date.now()});if(P.size==2){const[a,b]=[...P.values()];pg={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:S.VZ}}});
 cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;
 if(P.size==2){p.x=e.clientX;p.y=e.clientY;const[a,b]=[...P.values()];S.VZ=clamp(pg.z*pg.d/(Math.hypot(a.x-b.x,a.y-b.y)||1),6,180);clampV();sched();return}
-const dx=e.clientX-p.x;p.x=e.clientX;if(Math.abs(e.clientX-p.x0)>4){p.m=1;S.VE-=dx/((cv.clientWidth-AX)/S.VZ);clampV();sched()}});
-cv.addEventListener('pointerup',e=>{const p=P.get(e.pointerId);P.delete(e.pointerId);if(p&&!p.m&&!P.size){if(S.tool&&cv.id=='m'){place(e,cv);return}const r=cv.getBoundingClientRect(),i=Math.round((e.clientX-r.left)/((r.width-AX)/S.VZ)+S.VE-S.VZ-.5);S.x=(i>=0&&i<S.C.length&&i!=S.x)?i:-1;hud();sched()}});
+const dx=e.clientX-p.x;p.x=e.clientX;if(Math.abs(e.clientX-p.x0)>6){p.m=1;S.VE-=dx/((cv.clientWidth-AX)/S.VZ);clampV();sched()}});
+cv.addEventListener('pointerup',e=>{const p=P.get(e.pointerId);P.delete(e.pointerId);if(p&&!p.m&&!P.size&&Date.now()-p.t<700){if(S.tool&&cv.id=='m'){place(e,cv);return}const r=cv.getBoundingClientRect(),i=Math.round((e.clientX-r.left)/((r.width-AX)/S.VZ)+S.VE-S.VZ-.5);S.x=(i>=0&&i<S.C.length&&i!=S.x)?i:-1;hud();sched()}});
 cv.addEventListener('pointercancel',e=>P.delete(e.pointerId));
 cv.addEventListener('wheel',e=>{e.preventDefault();S.VZ=clamp(S.VZ*(e.deltaY>0?1.1:.9),6,180);clampV();sched()},{passive:false})}
 ['m','r','d','a','s'].forEach(i=>bind($('#'+i)));
@@ -223,7 +257,7 @@ if(d.k=='p'){x.beginPath();x.arc(xa,ya,4,0,7);x.fill();return}
 if(d.k=='h'){x.beginPath();x.moveTo(0,ya);x.lineTo(pw,ya);x.stroke();x.fillText(f(d.a.p),4,ya-7);return}
 const xb=X(t2i(d.b.t)),yb=Y(d.b.p);
 if(d.k=='t'){const k=(yb-ya)/((xb-xa)||1e-6);x.beginPath();x.moveTo(0,ya-k*xa);x.lineTo(pw,ya+k*(pw-xa));x.stroke();[[xa,ya],[xb,yb]].forEach(q=>{x.beginPath();x.arc(q[0],q[1],3.5,0,7);x.fill()})}
-else[0,.236,.382,.5,.618,.786,1].forEach(l=>{const q=d.b.p+(d.a.p-d.b.p)*l,y=Y(q),x0=Math.min(xa,xb);x.globalAlpha=l%1?.6:1;x.beginPath();x.moveTo(x0,y);x.lineTo(pw,y);x.stroke();x.globalAlpha=1;x.fillText(l+' · '+f(q),x0+3,y-7)})});
+else S.fib.filter(z=>z.on).forEach(z=>{const l=z.v,q=d.b.p+(d.a.p-d.b.p)*l,y=Y(q),x0=Math.min(xa,xb);x.strokeStyle=x.fillStyle=z.c;x.globalAlpha=.9;x.beginPath();x.moveTo(x0,y);x.lineTo(pw,y);x.stroke();x.globalAlpha=1;x.fillText(l+' · '+f(q),x0+3,y-7)})});
 if(S.x>=a&&S.x<=b){const c=C[S.x];x.strokeStyle='rgba(148,163,184,.6)';x.setLineDash([3,3]);x.beginPath();x.moveTo(X(S.x),0);x.lineTo(X(S.x),h);x.moveTo(0,Y(c.c));x.lineTo(pw,Y(c.c));x.stroke();x.setLineDash([])}
 x.restore();
 if(o.sr){A.R.forEach((p,i)=>pill(x,'R'+(i+1)+' ×'+A.cn.get(p)+' '+f(p),pw+2,Y(p),R));A.S.forEach((p,i)=>pill(x,'S'+(i+1)+' ×'+A.cn.get(p)+' '+f(p),pw+2,Y(p),G))}
