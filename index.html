@@ -40,7 +40,11 @@ body.fs{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 body.fs #tb,body.fs .top,body.fs #hud,body.fs #inf,body.fs #mk,body.fs #tfs,body.fs #ixs,body.fs #pn,body.fs #cb,body.fs #tk,body.fs #b1,body.fs #b2{display:none!important}
 body.fs #wrap{flex:1;min-height:0}body.fs #m{height:100%;min-height:0}body.fs #r,body.fs #d{height:84px}
 @media(max-width:640px){.top{flex-wrap:nowrap}.top>#ana{min-width:0;width:100%}.hd{width:100%}#fp input{font-size:16px}}
-</style></head><body>
+#fsb{display:none}body.fs #fsb{display:flex;gap:6px;padding:6px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--ln);flex:none}#fsb>*{flex:none}
+body.fs #tl{display:none!important}
+body.fs #tb.op,body.fs #mk.op,body.fs #tfs.op,body.fs #ixs.op,body.fs #tl.op,body.fs .top.op,body.fs #pn.op{display:flex!important;flex-wrap:wrap;position:fixed;left:6px;right:6px;top:calc(env(safe-area-inset-top) + 54px);max-height:70vh;overflow:auto;z-index:15;background:#111827;border:1px solid var(--ln);border-radius:10px;padding:8px;margin:0;box-shadow:0 10px 30px #000b}
+body.fs .top.op,body.fs #pn.op{flex-direction:column;flex-wrap:nowrap}body.fs #tb.op{overflow-x:visible}
+</style></head><body><div id="fsb"></div>
 <div id="tb"><b>THERAMINAL</b><i>PRO</i><input id="q" placeholder="Cari saham, BTC, indeks…  ADRO 1H"><span id="src" style="color:var(--a);font-size:10px">SINKRON…</span><button id="live" class="on">LIVE</button><span id="clk" style="font-family:ui-monospace,monospace"></span><button id="rf">⟳</button><button id="an">+ Analisis</button><button onclick="setPx()">⚙</button><button id="ins">⬇ Instal</button></div>
 <div class="row top"><div class="hd"><select id="as"></select><div><div id="nm" style="color:var(--m)"></div><span id="px"></span> <span id="pc"></span></div></div><div id="ana"></div></div>
 <div id="hud"></div><div id="inf" style="color:var(--m);font-size:11px;padding:0 8px 4px;line-height:1.5"></div>
@@ -201,9 +205,17 @@ function syncBtn(){document.querySelectorAll('#ixs [data-i]').forEach(b=>b.class
 function toggleFs(on){on=on===undefined?!S.fs:on;if(on==!!S.fs)return;S.fs=on;document.body.classList.toggle('fs',on);
 if(on){S.sv={...S.on};Object.assign(S.on,FS);try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 else{if(S.sv)Object.assign(S.on,S.sv);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation.unlock()}catch(e){}}
-$('#zb').textContent=on?'✕ Keluar':'⛶ Layar penuh';syncBtn();if(S.C.length)upd();else sched();scrollTo(0,0)}
+closeOp();$('#zb').textContent=on?'✕ Keluar':'⛶ Layar penuh';syncBtn();if(S.C.length)upd();else sched();scrollTo(0,0)}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.fs)toggleFs(false)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&S.fs)toggleFs(false)});
+const fsb=$('#fsb');[['Menu','tb'],['Pasar','mk'],['TF','tfs'],['Indikator','ixs'],['Gambar','tl'],['Info','top'],['Ringkasan','pn']].forEach(([l,id])=>{const b=document.createElement('button');b.textContent=l+' ▾';b.dataset.o=id;b.onclick=()=>openOp(id);fsb.append(b)});
+const xb=document.createElement('button');xb.textContent='✕ Keluar';xb.onclick=()=>toggleFs(false);fsb.prepend(xb);
+function openOp(id){const el=id=='top'?document.querySelector('.top'):$('#'+id),was=el.classList.contains('op');closeOp();if(!was){el.classList.add('op');document.querySelector(`#fsb [data-o="${id}"]`).classList.add('on')}}
+function closeOp(){document.querySelectorAll('.op').forEach(e=>e.classList.remove('op'));document.querySelectorAll('#fsb [data-o]').forEach(b=>b.classList.remove('on'))}
+document.addEventListener('pointerdown',e=>{if(S.fs&&!e.target.closest('.op,#fsb,#fp'))closeOp()});
+$('#mk').addEventListener('click',e=>{if(S.fs&&e.target.closest('button'))setTimeout(closeOp,150)});
+$('#tfs').addEventListener('click',e=>{if(S.fs&&e.target.dataset.t)setTimeout(closeOp,150)});
+$('#tl').addEventListener('click',e=>{if(S.fs&&e.target.dataset.k)setTimeout(closeOp,150)});
 let DP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e});
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#ins').style.display='none';
 $('#ins').onclick=async()=>{if(DP){DP.prompt();await DP.userChoice;DP=null}else msg(`Cara memasang di HP:<br>Android (Chrome): menu ⋮ → <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.<br>iPhone (Safari): tombol Bagikan → <b>Tambahkan ke Layar Utama</b>.<br><small>Menu instal hanya muncul bila aplikasi dibuka lewat tautan https (misalnya GitHub Pages), bukan dari file unduhan.</small><br><button onclick="msg('')">Tutup</button>`)};
